@@ -60,8 +60,12 @@ jobs:
         run: |
           set -o pipefail
           if ! ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log; then
-            echo "::error::构建失败，以下为关键报错行"
-            grep -nE '^e: |error:|What went wrong|FAILED' build.log | head -60
+            {
+              echo "## 构建失败：关键报错行"
+              echo '```'
+              grep -nE '^e: |error:|What went wrong|FAILED|Resolve|Could not' build.log | head -80
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
