@@ -203,7 +203,7 @@ fun HomePage(
                             maxWidth - HomeTopBarControlSpacing,
                         ),
                     ),
-                ) { _ ->
+                ) {
                     // 原型 .source-logo：24dp 圆角方块，系统蓝→紫渐变底 + 白色 App 图标
                     Box(
                         modifier = Modifier

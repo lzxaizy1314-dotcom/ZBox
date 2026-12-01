@@ -145,7 +145,7 @@ fun IosRoundButton(
 fun IosSourceCapsule(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable RowScope.(pressed: Boolean) -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -169,7 +169,7 @@ fun IosSourceCapsule(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        content(pressed)
+        content()
     }
 }
 

@@ -59,7 +59,11 @@ jobs:
       - name: Build release APK
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          if ! ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log; then
+            echo "::error::构建失败，以下为关键报错行"
+            grep -nE '^e: |error:|What went wrong|FAILED' build.log | head -60
+            exit 1
+          fi
 
       - name: Upload build log
         if: always()
