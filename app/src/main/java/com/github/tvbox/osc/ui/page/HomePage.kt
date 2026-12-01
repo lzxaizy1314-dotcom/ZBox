@@ -41,7 +41,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,12 +59,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -100,7 +97,6 @@ import com.github.tvbox.osc.ui.components.LocalSheetDismiss
 import com.github.tvbox.osc.ui.components.SearchField
 import com.github.tvbox.osc.ui.components.SearchSettingsSheet
 import com.github.tvbox.osc.ui.components.SettingsCard
-import com.github.tvbox.osc.ui.components.SettingsCardPosition
 import com.github.tvbox.osc.ui.components.SettingsGroup
 import com.github.tvbox.osc.ui.components.SettingsOptionRow
 import com.github.tvbox.osc.ui.components.SettingsRow
@@ -109,19 +105,20 @@ import com.github.tvbox.osc.ui.components.VodCard
 import com.github.tvbox.osc.ui.components.VodCardMenu
 import com.github.tvbox.osc.ui.components.VodCardStyle
 import com.github.tvbox.osc.ui.components.clearFocusOnDrag
-import com.github.tvbox.osc.ui.components.glassTopBarSurface
+import com.github.tvbox.osc.ui.components.IosSourceCapsule
+import com.github.tvbox.osc.ui.components.IosSourceLogoGradient
+import com.github.tvbox.osc.ui.components.IosToolButton
+import com.github.tvbox.osc.ui.components.IosToolGroup
 import com.github.tvbox.osc.ui.components.heroSpotlightHeight
 import com.github.tvbox.osc.ui.components.rememberVodCardMenuState
 import com.github.tvbox.osc.ui.page.jumpToSearch
 import com.github.tvbox.osc.ui.theme.AppThemeState
+import com.github.tvbox.osc.ui.theme.IosColor
 import com.github.tvbox.osc.ui.theme.cardContainer
 import com.github.tvbox.osc.util.HomeSettings
-import com.kyant.capsule.ContinuousCapsule
-import kotlin.math.roundToInt
 
 private val HomeSourceCapsuleMaxWidth = 240.dp
 
-private const val CapsuleLogoZoom = 1.5f
 
 private val HomeTopBarControlSpacing = 8.dp
 
@@ -190,92 +187,75 @@ fun HomePage(
         containerColor = backdropContainer,
         titleContent = {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .widthIn(
-                            max = minOf(
-                                HomeSourceCapsuleMaxWidth,
-                                maxWidth - HomeTopBarControlSpacing,
-                            ),
-                        )
-                        .glassTopBarSurface(ContinuousCapsule, MaterialTheme.colorScheme.cardContainer)
-                        .heightIn(min = 40.dp)
-                        .clickable {
-                            vm.refreshSubscribes()
-                            showSourceSheet = true
-                        }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val capsuleLogo = remember { ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground) }
+                IosSourceCapsule(
+                    onClick = {
+                        vm.refreshSubscribes()
+                        showSourceSheet = true
+                    },
+                    modifier = Modifier.widthIn(
+                        max = minOf(
+                            HomeSourceCapsuleMaxWidth,
+                            maxWidth - HomeTopBarControlSpacing,
+                        ),
+                    ),
+                ) { _ ->
+                    // 原型 .source-logo：24dp 圆角方块，系统蓝→紫渐变底 + 白色 App 图标
                     Box(
                         modifier = Modifier
-                            .size(26.dp)
-                            .drawBehind {
-                                capsuleLogo?.let { drawable ->
-                                    val w = size.width
-                                    val h = size.height
-                                    drawable.setBounds(
-                                        (w / 2 - w * CapsuleLogoZoom / 2).roundToInt(),
-                                        (h / 2 - h * CapsuleLogoZoom / 2).roundToInt(),
-                                        (w / 2 + w * CapsuleLogoZoom / 2).roundToInt(),
-                                        (h / 2 + h * CapsuleLogoZoom / 2).roundToInt(),
-                                    )
-                                    drawable.draw(drawContext.canvas.nativeCanvas)
-                                }
-                            },
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+                            .size(24.dp)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(IosSourceLogoGradient),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                     Text(
                         text = currentSource?.name?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.home_subscription_source),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = IosColor.Label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Spacer(modifier = Modifier.width(2.dp))
                     Icon(
                         painter = painterResource(R.drawable.ic_arrow_down),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+                        tint = IosColor.Label2,
+                        modifier = Modifier.size(16.dp),
                     )
                 }
             }
         },
         actions = {
-            Row(
-                modifier = Modifier
-                    .height(40.dp)
-                    .glassTopBarSurface(ContinuousCapsule, MaterialTheme.colorScheme.surfaceBright),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clickable { showSearchSettings = true },
-                    contentAlignment = Alignment.Center,
-                ) {
+            IosToolGroup {
+                IosToolButton(onClick = { showSearchSettings = true }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_more_vert),
                         contentDescription = stringResource(R.string.search_settings),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = IosColor.Label,
+                        modifier = Modifier.size(21.dp),
                     )
                 }
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
-                        .clickable {
-                            context.startActivity(Intent(context, SearchActivity::class.java))
-                        },
-                    contentAlignment = Alignment.Center,
+                        .width(0.5.dp)
+                        .height(20.dp)
+                        .background(IosColor.Hairline),
+                )
+                IosToolButton(
+                    onClick = { context.startActivity(Intent(context, SearchActivity::class.java)) },
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Search,
+                        painter = painterResource(R.drawable.ic_search_glass),
                         contentDescription = stringResource(R.string.common_search),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = IosColor.Label,
+                        modifier = Modifier.size(21.dp),
                     )
                 }
             }
