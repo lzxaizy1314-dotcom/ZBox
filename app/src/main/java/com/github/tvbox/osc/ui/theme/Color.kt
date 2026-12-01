@@ -11,37 +11,65 @@ val ColorScheme.cardContainer: Color
 
 val SuccessGreen: Color = Color(0xFF4CAF50)
 
-// ---- ZBox 二开 · 1 号「暖纸杂志风」主题 token ----
-// 暖纸底、白圆角卡、单一暖橙点缀；浅色模式下整体覆盖到 Material 色板。
-val PaperBackground: Color = Color(0xFFF6F1E7)
-val PaperCard: Color = Color(0xFFFFFFFF)
-val PaperCardAlt: Color = Color(0xFFFCF9F3)
-val PaperInk: Color = Color(0xFF211D17)
-val PaperAccent: Color = Color(0xFFC2571F)
-val PaperAccentContainer: Color = Color(0xFFF7E3D2)
-val PaperSeedArgb: Int = 0xFFC2571F.toInt()
+// ---- ZBox 二开 · iOS 风格主题色板 ----
+// 去掉暖纸杂志风，改为 iOS 深色玻璃（深色）+ iOS 浅色（浅色）两套。
+// 保留函数名以最小化调用点改动；内部改为 iOS 色板映射。
 
-fun ColorScheme.toWarmPaper(): ColorScheme = copy(
-    background = PaperBackground,
-    onBackground = PaperInk,
-    surface = PaperBackground,
-    onSurface = PaperInk,
-    surfaceDim = Color(0xFFEDE5D5),
-    surfaceBright = PaperCard,
-    surfaceContainerLowest = PaperCard,
-    surfaceContainerLow = PaperCard,
-    surfaceContainer = PaperCardAlt,
-    surfaceContainerHigh = Color(0xFFF3ECDD),
-    surfaceContainerHighest = Color(0xFFEEE4D0),
-    surfaceVariant = Color(0xFFF0E7D6),
-    onSurfaceVariant = Color(0xFF6B6151),
-    primary = PaperAccent,
+/** 默认种子色（iOS 系统蓝），供 ThemeConfig 引用。 */
+val PaperSeedArgb: Int = 0xFF0A84FF.toInt()
+
+/** 深色：iOS 深色底 + 系统蓝点缀，玻璃层用 surfaceContainer 承载。 */
+fun ColorScheme.toIosDark(): ColorScheme = copy(
+    background = IosColor.BgDark,
+    onBackground = IosColor.Label,
+    surface = IosColor.BgDark,
+    onSurface = IosColor.Label,
+    surfaceDim = IosColor.BgDark,
+    surfaceBright = IosColor.Surface2,
+    surfaceContainerLowest = IosColor.BgDark,
+    surfaceContainerLow = IosColor.BgElevDark,
+    surfaceContainer = IosColor.Surface,
+    surfaceContainerHigh = IosColor.Surface2,
+    surfaceContainerHighest = Color(0xFF2E2E37),
+    surfaceVariant = IosColor.Surface2,
+    onSurfaceVariant = IosColor.Label2,
+    primary = IosColor.SysBlue,
     onPrimary = Color.White,
-    primaryContainer = PaperAccentContainer,
-    onPrimaryContainer = Color(0xFF6E2F0E),
-    outline = Color(0xFFCBBFA7),
-    outlineVariant = Color(0xFFE3D9C6),
-    surfaceTint = PaperBackground,
+    primaryContainer = Color(0xFF0A2A4D),
+    onPrimaryContainer = IosColor.SysTeal,
+    secondary = IosColor.SysBlue,
+    onSecondary = Color.White,
+    tertiary = IosColor.SysPurple,
+    outline = IosColor.Label3,
+    outlineVariant = IosColor.Hairline,
+    surfaceTint = IosColor.SysBlue,
+)
+
+/** 浅色：iOS 浅色底（#F2F2F7）+ 系统蓝点缀。 */
+fun ColorScheme.toIosLight(): ColorScheme = copy(
+    background = IosColor.BgLight,
+    onBackground = IosColor.LabelLight,
+    surface = IosColor.BgLight,
+    onSurface = IosColor.LabelLight,
+    surfaceDim = Color(0xFFE5E5EA),
+    surfaceBright = IosColor.SurfaceLight,
+    surfaceContainerLowest = IosColor.SurfaceLight,
+    surfaceContainerLow = IosColor.SurfaceLight,
+    surfaceContainer = IosColor.SurfaceLight,
+    surfaceContainerHigh = IosColor.Surface2Light,
+    surfaceContainerHighest = Color(0xFFE5E5EA),
+    surfaceVariant = IosColor.Surface2Light,
+    onSurfaceVariant = IosColor.Label2Light,
+    primary = IosColor.SysBlue,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFDCE9FF),
+    onPrimaryContainer = IosColor.SysBluePress,
+    secondary = IosColor.SysBlue,
+    onSecondary = Color.White,
+    tertiary = IosColor.SysPurple,
+    outline = IosColor.Label3Light,
+    outlineVariant = IosColor.HairlineLight,
+    surfaceTint = IosColor.SysBlue,
 )
 
 fun ColorScheme.toPureBlack(): ColorScheme = copy(

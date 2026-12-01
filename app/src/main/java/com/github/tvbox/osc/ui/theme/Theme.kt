@@ -59,11 +59,11 @@ fun AVBoxTheme(
 
         else -> AppThemeState.resolveScheme(context, config, darkTheme)
     }
-    // ZBox 二开：浅色模式统一套暖纸杂志风色板（纸底/白卡/暖橙），深色保持上游原样。
+    // ZBox 二开：统一套 iOS 风格色板。深色走 iOS 深色玻璃，浅色走 iOS 浅色。
     val colorScheme = when {
         darkTheme && config.pureBlack -> baseScheme.toPureBlack()
-        !darkTheme -> baseScheme.toWarmPaper()
-        else -> baseScheme
+        darkTheme -> baseScheme.toIosDark()
+        else -> baseScheme.toIosLight()
     }
 
     if (manageStatusBarIcons) {

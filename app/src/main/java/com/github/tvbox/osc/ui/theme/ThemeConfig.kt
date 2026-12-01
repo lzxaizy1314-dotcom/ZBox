@@ -25,7 +25,7 @@ data class ThemeConfig(
 
 private val SeedRedArgb: Int = 0xFFD02020.toInt()
 
-// ZBox 二开默认种子色改为暖纸主题的暖橙（见 Color.kt PaperSeedArgb）
+// ZBox 二开默认种子色改为 iOS 系统蓝（见 Color.kt PaperSeedArgb）
 val DefaultSeedArgb: Int = PaperSeedArgb
 
 val DefaultPaletteStyle: PaletteStyle = PaletteStyle.TonalSpot

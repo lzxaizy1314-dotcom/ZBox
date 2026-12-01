@@ -81,8 +81,8 @@ object AppThemeState {
         val scheme = resolveScheme(context, current, dark)
         val resolved = when {
             dark && current.pureBlack -> scheme.toPureBlack()
-            !dark -> scheme.toWarmPaper()
-            else -> scheme
+            dark -> scheme.toIosDark()
+            else -> scheme.toIosLight()
         }
         return resolved.surface.toArgb()
     }
