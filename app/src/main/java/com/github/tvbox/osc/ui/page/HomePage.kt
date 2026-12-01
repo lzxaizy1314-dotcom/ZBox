@@ -10,9 +10,12 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -75,6 +79,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.tvbox.osc.R
@@ -114,6 +119,8 @@ import com.github.tvbox.osc.ui.components.rememberVodCardMenuState
 import com.github.tvbox.osc.ui.page.jumpToSearch
 import com.github.tvbox.osc.ui.theme.AppThemeState
 import com.github.tvbox.osc.ui.theme.IosColor
+import com.github.tvbox.osc.ui.theme.IosFont
+import com.github.tvbox.osc.ui.theme.IosMotion
 import com.github.tvbox.osc.ui.theme.cardContainer
 import com.github.tvbox.osc.util.HomeSettings
 
@@ -122,7 +129,6 @@ private val HomeSourceCapsuleMaxWidth = 240.dp
 
 private val HomeTopBarControlSpacing = 8.dp
 
-private val HomeCapsuleArrowInset = 5.dp
 
 @Composable
 fun HomePage(
@@ -640,16 +646,14 @@ private fun PartitionSection(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                fontSize = IosFont.title3,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.3).sp,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             if (onOpenAll != null) {
-                HomeCapsule(
-                    text = stringResource(R.string.common_all),
-                    onClick = onOpenAll,
-                    trailingArrow = true,
-                )
+                IosSeeAll(stringResource(R.string.common_all), onClick = onOpenAll)
             }
         }
         when (state) {
@@ -728,61 +732,93 @@ private fun HomeCategoryChips(
     modifier: Modifier = Modifier,
 ) {
     if (sorts.isEmpty()) return
-    Column(modifier = modifier.padding(top = 24.dp, bottom = 12.dp)) {
+    Column(modifier = modifier.padding(top = 20.dp, bottom = 8.dp)) {
         Text(
             text = stringResource(R.string.home_all_categories),
-            style = MaterialTheme.typography.titleLarge,
+            fontSize = IosFont.title3,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.3).sp,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
         )
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(sorts) { sort ->
-                HomeCapsule(
-                    text = sort.name ?: "",
-                    onClick = { onOpenSort(sort) },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                )
+                IosChip(text = sort.name ?: "", onClick = { onOpenSort(sort) })
             }
         }
     }
 }
 
+/** 原型 .see-all：系统蓝小胶囊，按压缩放并加深底。 */
 @Composable
-private fun HomeCapsule(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-    trailingArrow: Boolean = false,
-    fontWeight: FontWeight = FontWeight.Medium,
-) {
+private fun IosSeeAll(text: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.93f else 1f,
+        animationSpec = tween(IosMotion.FAST_MS, easing = IosMotion.EaseOut),
+        label = "seeAllScale",
+    )
+    val bg by animateColorAsState(
+        targetValue = IosColor.SysBlue.copy(alpha = if (pressed) 0.22f else 0.12f),
+        animationSpec = tween(IosMotion.BASE_MS),
+        label = "seeAllBg",
+    )
     Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))
-            .clickable(onClick = onClick)
-            .padding(contentPadding),
+        modifier = Modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(RoundedCornerShape(percent = 50))
+            .background(bg)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = fontWeight,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            fontSize = IosFont.footnote,
+            fontWeight = FontWeight.SemiBold,
+            color = IosColor.SysBlue,
         )
-        if (trailingArrow) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(18.dp)
-                    .offset(x = HomeCapsuleArrowInset),
-            )
-        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = IosColor.SysBlue,
+            modifier = Modifier
+                .size(15.dp)
+                .offset(x = (-1).dp),
+        )
     }
+}
+
+/** 原型 .chip：surface-2 底、胶囊形，按压缩放。 */
+@Composable
+private fun IosChip(text: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = tween(IosMotion.FAST_MS, easing = IosMotion.EaseOut),
+        label = "chipScale",
+    )
+    val bg by animateColorAsState(
+        targetValue = if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceVariant,
+        animationSpec = tween(IosMotion.FAST_MS),
+        label = "chipBg",
+    )
+    Text(
+        text = text,
+        fontSize = IosFont.footnote,
+        fontWeight = FontWeight.SemiBold,
+        color = IosColor.Label2,
+        maxLines = 1,
+        modifier = Modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(RoundedCornerShape(percent = 50))
+            .background(bg)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 15.dp, vertical = 8.dp),
+    )
 }
