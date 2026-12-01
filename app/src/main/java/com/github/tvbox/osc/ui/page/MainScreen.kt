@@ -29,8 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +62,8 @@ import com.github.tvbox.osc.ui.components.LocalSheetHost
 import com.github.tvbox.osc.ui.components.SheetHost
 import com.github.tvbox.osc.ui.components.SheetHostState
 import com.github.tvbox.osc.ui.currentWindowWidthClass
+import com.github.tvbox.osc.ui.navbar.IosCapsuleTabBar
+import com.github.tvbox.osc.ui.navbar.IosTabSlot
 import com.github.tvbox.osc.ui.navbar.NavAxis
 import com.github.tvbox.osc.ui.navbar.NavMetrics
 import com.github.tvbox.osc.ui.navbar.NavTabItem
@@ -181,13 +181,19 @@ private fun MainContent() {
     val railMode = navAxis == NavAxis.Vertical
     val navBarsPadding = WindowInsets.navigationBars.asPaddingValues()
     val navReserve = NavMetrics.reserveDp(navAxis).dp
+    // 手机端底栏是悬空胶囊（不占布局高），页面底部需让出：胶囊高 64 + 底距 12 + 系统导航条
+    val capsuleBottomReserve = if (railMode) {
+        0.dp
+    } else {
+        navBarsPadding.calculateBottomPadding() + NavMetrics.IOS_TAB_BAR_RESERVE_DP.dp
+    }
     val pageContentPadding: PaddingValues = if (railMode) {
         PaddingValues(
             start = navReserve + navBarsPadding.calculateStartPadding(layoutDirection),
             bottom = navBarsPadding.calculateBottomPadding(),
         )
     } else {
-        PaddingValues(0.dp)
+        PaddingValues(bottom = capsuleBottomReserve)
     }
     val liveActionLabel = stringResource(R.string.common_live)
     val liveActionItem = remember(liveActionLabel) { NavTabItem(R.drawable.ic_nav_live, liveActionLabel) }
@@ -201,59 +207,6 @@ private fun MainContent() {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                bottomBar = {
-                    if (!railMode) {
-                        ShortNavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surfaceBright,
-                        ) {
-                            AppTab.entries.forEachIndexed { index, tab ->
-                                if (!navLiveHidden && index == NavMetrics.actionSlotFor(AppTab.entries.size)) {
-                                    ShortNavigationBarItem(
-                                        selected = false,
-                                        onClick = openLive,
-                                        icon = {
-                                            Icon(
-                                                painterResource(liveActionItem.iconRes),
-                                                contentDescription = liveActionItem.label,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                liveActionItem.label,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        },
-                                    )
-                                }
-                                val selected = pagerState.targetPage == index
-                                // 底栏重做：全 tab 恒显示标签；选中用暖橙 primary，未选中用 onSurfaceVariant
-                                val tabTint = if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                                ShortNavigationBarItem(
-                                    selected = selected,
-                                    onClick = { selectTab(index) },
-                                    icon = {
-                                        Icon(
-                                            painterResource(tab.icon),
-                                            contentDescription = stringResource(tab.labelRes),
-                                            tint = tabTint,
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            stringResource(tab.labelRes),
-                                            color = tabTint,
-                                        )
-                                    },
-                                )
-                            }
-                        }
-                    }
-                },
             ) { innerPadding ->
                 Box(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
@@ -281,6 +234,28 @@ private fun MainContent() {
                         }
                     }
                 }
+            }
+            if (!railMode) {
+                val showLive = !navLiveHidden
+                val selectedPage = pagerState.targetPage
+                val tabLabels = AppTab.entries.map { stringResource(it.labelRes) }
+                IosCapsuleTabBar(
+                    slots = buildList {
+                        AppTab.entries.forEachIndexed { index, tab ->
+                            if (showLive && index == NavMetrics.actionSlotFor(AppTab.entries.size)) {
+                                add(IosTabSlot(R.drawable.ic_nav_live, liveActionLabel, selected = false, isAction = true, onClick = openLive))
+                            }
+                            add(IosTabSlot(tab.icon, tabLabels[index], selected = selectedPage == index, onClick = { selectTab(index) }))
+                        }
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(
+                            start = NavMetrics.IOS_TAB_BAR_MARGIN_DP.dp,
+                            end = NavMetrics.IOS_TAB_BAR_MARGIN_DP.dp,
+                            bottom = navBarsPadding.calculateBottomPadding() + NavMetrics.IOS_TAB_BAR_MARGIN_DP.dp,
+                        ),
+                )
             }
             if (railMode) {
                 NavigationRail(
